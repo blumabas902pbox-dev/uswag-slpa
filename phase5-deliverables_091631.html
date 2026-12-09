@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>USWAG · Phase 5</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="fontawesome.min.css">
+    <script src="theme.js"></script>
+    <style>
+      .thumb {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 50px;
+        font-size: 1.8rem;
+        width: 50px;
+        height: 50px;
+        padding: 0 !important;
+        border-radius: 8px;
+        background: var(--tint, rgba(128, 128, 128, 0.14)) !important;
+      }
+
+      .thumb-pdf    { color: #e0554a !important; --tint: rgba(224, 85, 74, 0.14); }
+      .thumb-docx   { color: #3b78c9 !important; --tint: rgba(59, 120, 201, 0.14); }
+      .thumb-sql    { color: #d19914 !important; --tint: rgba(209, 153, 20, 0.16); }
+      .thumb-pptx   { color: #e0783a !important; --tint: rgba(224, 120, 58, 0.14); }
+      .thumb-purple { color: #8e5bc4 !important; --tint: rgba(142, 91, 196, 0.14); }
+      .thumb-mmd    { color: #1b8f8f !important; --tint: rgba(27, 143, 143, 0.14); }
+      .thumb-md     { color: #5f6b66 !important; --tint: rgba(95, 107, 102, 0.16); }
+
+      .mbar button i {
+        margin-right: 5px;
+      }
+    </style>
+  </head>
+<body data-prev="phase4-implementation.html" data-next="">
+  <div class="hwrap">
+    <header class="hdr">
+      <a href="phase1-proposal.html"><img src="uswag.png" alt="USWAG logo"></a>
+      <div class="hc">
+        <h1>U•S•W•A•G</h1>
+        <p>Unified System for Work and Growth</p>
+      </div>
+      <a href="phase1-proposal.html"><img src="im1.png" alt="IM1 logo"></a>
+    </header>
+    <nav>
+      <a href="phase1-proposal.html"><b>1</b>Proposal</a><a href="phase2-modeling.html"><b>2</b>Modeling</a><a href="phase3-normalization.html"><b>3</b>Normalization</a><a href="phase4-implementation.html"><b>4</b>Implementation</a><a href="phase5-deliverables.html" class="on"><b>5</b>Deliverables</a>
+      <button id="presentBtn" type="button"><i class="fa-solid fa-play"></i> Present</button>
+    </nav>
+  </div>
+
+  <main>
+      <section class="slide" data-foot="© 2026 Bryan Jay Lumabas and Claire Pillo">
+        <div class="sh">5 · Deliverables</div>
+        <div class="pt"><span class="n">5</span><h2>Deliverables</h2></div>
+        <p class="lead">Proof of completion: view, download or print each file.</p>
+        <div class="div">Softcopy Documents</div>
+        <div class="dl">
+
+          <div class="doc">
+            <div class="thumb thumb-purple"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></div>
+            <div class="in"><h4>ERD (Crow’s Foot)</h4><p>Live Mermaid diagram of all 12 entities.</p></div>
+            <div class="btns">
+              <button class="btn alt" type="button" data-doc="erd"><i class="fa-solid fa-eye"></i> View</button>
+              <a class="btn" href="uswag_erd_crowsfoot.svg" download="uswag_erd_crowsfoot.svg"><i class="fa-solid fa-download"></i> Download</a>
+            </div>
+          </div>
+
+          <div class="doc">
+            <div class="thumb thumb-pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></div>
+            <div class="in"><h4>Business Rules</h4><p>The 50 rules the schema enforces.</p></div>
+            <div class="btns">
+              <button class="btn alt" type="button" data-doc="rules"><i class="fa-solid fa-eye"></i> View</button>
+              <a class="btn" href="USWAG_Business_Rules.pdf" download="USWAG_Business_Rules.pdf"><i class="fa-solid fa-download"></i> Download</a>
+            </div>
+          </div>
+
+          <div class="doc">
+            <div class="thumb thumb-pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></div>
+            <div class="in"><h4>Normalization Proofs</h4><p>Dependencies from UNF to BCNF.</p></div>
+            <div class="btns">
+              <button class="btn alt" type="button" data-doc="norm"><i class="fa-solid fa-eye"></i> View</button>
+              <a class="btn" href="USWAG_Normalization_Proofs.pdf" download="USWAG_Normalization_Proofs.pdf"><i class="fa-solid fa-download"></i> Download</a>
+            </div>
+          </div>
+
+          <div class="doc">
+            <div class="thumb thumb-pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></div>
+            <div class="in"><h4>Performance Report</h4><p>Index test: 146 ms to 2.5 ms.</p></div>
+            <div class="btns">
+              <button class="btn alt" type="button" data-doc="perf"><i class="fa-solid fa-eye"></i> View</button>
+              <a class="btn" href="USWAG_Performance_Report.pdf" download="USWAG_Performance_Report.pdf"><i class="fa-solid fa-download"></i> Download</a>
+            </div>
+          </div>
+
+          <div class="doc">
+            <div class="thumb thumb-sql"><i class="fa-solid fa-database" aria-hidden="true"></i></div>
+            <div class="in"><h4>uswag_db.sql</h4><p>Tables, triggers, procedures, views and queries.</p></div>
+            <div class="btns">
+              <button class="btn alt" type="button" data-doc="sql"><i class="fa-solid fa-eye"></i> View</button>
+              <a class="btn" href="uswag_db.sql" download="uswag_db.sql"><i class="fa-solid fa-download"></i> Download</a>
+            </div>
+          </div>
+
+          <div class="doc">
+            <div class="thumb thumb-docx"><i class="fa-solid fa-file-word" aria-hidden="true"></i></div>
+            <div class="in"><h4>Proposal (Word)</h4><p>The presentation as a Word file.</p></div>
+            <div class="btns">
+              <button class="btn alt" type="button" data-doc="docx"><i class="fa-solid fa-eye"></i> View</button>
+              <a class="btn" href="USWAG_Project_Proposal.docx" download="USWAG_Project_Proposal.docx"><i class="fa-solid fa-download"></i> Download</a>
+            </div>
+          </div>
+
+          <div class="doc">
+            <div class="thumb thumb-pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></div>
+            <div class="in"><h4>Proposal (PDF)</h4><p>The presentation as 16:9 PDF slides.</p></div>
+            <div class="btns">
+              <button class="btn alt" type="button" data-doc="pdf"><i class="fa-solid fa-eye"></i> View</button>
+              <a class="btn" href="USWAG_Project_Proposal.pdf" download="USWAG_Project_Proposal.pdf"><i class="fa-solid fa-download"></i> Download</a>
+            </div>
+          </div>
+
+          <div class="doc">
+            <div class="thumb thumb-pptx"><i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i></div>
+            <div class="in"><h4>Slides (Plain)</h4><p>Editable PowerPoint slides.</p></div>
+            <div class="btns">
+              <button class="btn alt" type="button" data-doc="pptx"><i class="fa-solid fa-eye"></i> View</button>
+              <a class="btn" href="USWAG_Slides_Plain.pptx" download="USWAG_Slides_Plain.pptx"><i class="fa-solid fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    <div class="nxt">
+      <a class="btn alt" href="phase4-implementation.html">&#8249; Implementation</a>
+      <a class="btn alt" href="index.html">Dedication &#8250;</a>
+    </div>
+  </main>
+
+  <footer>© 2026 Bryan Jay Lumabas and Claire Pillo</footer>
+
+  <div class="modal" id="modal">
+    <div class="mbar">
+      <span class="t" id="mt"></span>
+      
+      <button id="mdl" type="button"><i class="fa-solid fa-download"></i> Download</button>
+      <button id="mpr" type="button"><i class="fa-solid fa-print"></i> Print</button>
+      <button id="mx" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div class="mbody" id="mb"></div>
+    
+  </div>
+  <div class="toast" id="toast"></div>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

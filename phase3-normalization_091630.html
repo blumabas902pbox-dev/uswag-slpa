@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>USWAG · Phase 3</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="fontawesome.min.css">
+    <script src="theme.js"></script>
+  </head>
+<body data-prev="phase2-modeling.html" data-next="phase4-implementation.html">
+  <div class="hwrap">
+    <header class="hdr">
+      <a href="phase1-proposal.html"><img src="uswag.png" alt="USWAG logo"></a>
+      <div class="hc">
+        <h1>U•S•W•A•G</h1>
+        <p>Unified System for Work and Growth</p>
+      </div>
+      <a href="phase1-proposal.html"><img src="im1.png" alt="IM1 logo"></a>
+    </header>
+    <nav>
+      <a href="phase1-proposal.html"><b>1</b>Proposal</a><a href="phase2-modeling.html"><b>2</b>Modeling</a><a href="phase3-normalization.html" class="on"><b>3</b>Normalization</a><a href="phase4-implementation.html"><b>4</b>Implementation</a><a href="phase5-deliverables.html"><b>5</b>Deliverables</a>
+      <button id="presentBtn" type="button"><i class="fa-solid fa-play"></i> Present</button>
+    </nav>
+  </div>
+
+  <main>
+      <!-- Slide 1: dependencies and keys of the flattened sale form -->
+      <section class="slide" data-foot="© 2026 Bryan Jay Lumabas and Claire Pillo">
+        <div class="sh">3 · Normalization</div>
+        <div class="pt"><span class="n">3</span><h2>Normalization</h2></div>
+        <p class="lead">From one unnormalized sale form to BCNF, checked on all 12 tables of uswag_db.sql.</p>
+        <div class="div">Dependencies and Candidate Keys</div>
+        <div class="card">
+          <ul class="b tight sm">
+            <li><b>F1, F11:</b> sale_id → sale_date, status, sync_status, client_id, seller_id, buyer_account_id; {seller_id, client_id} → sale_id <span class="src">PK, uq_sales_seller_client</span></li>
+            <li><b>F2:</b> seller_id → first_name, last_name, barangay_zone, slp_association <span class="src">PK of Sellers</span></li>
+            <li><b>F3, F4:</b> account_id ↔ username <span class="src">PK, uq_account_username</span></li>
+            <li><b>F5, F6:</b> product_id → product_name, unit_of_measure, unit_price, seller_id, category_id; {product_name, seller_id} → product_id <span class="src">PK, uq_product_seller</span></li>
+            <li><b>F7, F8:</b> category_id ↔ category_name <span class="src">PK, UNIQUE</span></li>
+            <li><b>F9, F10:</b> {sale_id, product_id} → quantity_sold, unit_price_at_sale; {quantity_sold, unit_price_at_sale} → line_total <span class="src">GENERATED ALWAYS … STORED</span></li>
+            <li><b>Candidate keys (flat form):</b> K1 {sale_id, product_id} (primary), K2 {sale_id, product_name}, K3 {client_id, product_id}, K4 {client_id, product_name, seller_id}; K3 and K4 only when client_id is set.</li>
+            <li><b>Physical key:</b> Sale_Details uses the surrogate sale_detail_id; {sale_id, product_id} is not declared UNIQUE, so F9 is a business assumption of the proof.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Slide 2: UNF to BCNF (click the arrow to open the blinds; click a card to expand it) -->
+      <section class="slide" data-foot="© 2026 Bryan Jay Lumabas and Claire Pillo">
+        <div class="sh">3 · Normalization</div>
+        <div class="div">Decomposition Process</div>
+        <div class="decomp-flow">
+          <div class="decomp-step">
+            <h4>UNF (Unnormalized Form) <span class="decomp-chevron">▸</span></h4>
+            <div class="desc">
+              <strong class="rel">SALE_FORM</strong>
+              <code class="schema">(sale_id, sale_date, status, sync_status, client_id, seller_id, first_name, last_name, barangay_zone, slp_association, buyer_account_id, buyer_username, {product_id, product_name, unit_of_measure, unit_price, category_id, category_name, quantity_sold, unit_price_at_sale, line_total})</code>
+              <em>Anomalies:</em> repeating product group (cells hold many values); insertion (a category with no sale, such as Grains, cannot be stored); update (Copra's price repeats on every sale); deletion (deleting Sale 2 erases the only Cassava record).
+            </div>
+          </div>
+
+          <div class="decomp-arrow" id="blindToggleBtn" role="button" tabindex="0" title="Show or hide 1NF, 2NF and 3NF"><span><i class="fa-solid fa-arrow-down" id="blindChevronIcon"></i></span></div>
+
+          <div id="normalizationBlinds" class="blinds">
+            <div class="decomp-step">
+              <h4>1NF (First Normal Form) <span class="decomp-chevron">▸</span></h4>
+              <div class="desc">
+                The repeating group is flattened: one row per product per sale, every value atomic (3 rows in the sample data).
+                <strong class="rel">R1</strong>
+                <code class="schema">(sale_id, sale_date, status, sync_status, client_id, seller_id, first_name, last_name, barangay_zone, slp_association, buyer_account_id, buyer_username, product_id, product_name, unit_of_measure, unit_price, category_id, category_name, quantity_sold, unit_price_at_sale, line_total)</code>
+                <em>Primary key:</em> K1 = {sale_id, product_id}
+              </div>
+            </div>
+
+            <div class="decomp-arrow"><span><i class="fa-solid fa-arrow-down"></i></span></div>
+            <div class="decomp-step">
+              <h4>2NF (Second Normal Form) <span class="decomp-chevron">▸</span></h4>
+              <div class="desc">
+                Removes the partial dependencies PD1 (sale_id → sale data) and PD2 (product_id → product data):
+                <ul class="rels">
+                  <li><strong>SALE_HEADER</strong>(sale_id, sale_date, status, sync_status, client_id, seller_id, first_name, last_name, barangay_zone, slp_association, buyer_account_id, buyer_username)</li>
+                  <li><strong>PRODUCT_INFO</strong>(product_id, product_name, unit_of_measure, unit_price, seller_id, category_id, category_name)</li>
+                  <li><strong>SALE_LINE</strong>(sale_id, product_id, quantity_sold, unit_price_at_sale, line_total)</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="decomp-arrow"><span><i class="fa-solid fa-arrow-down"></i></span></div>
+            <div class="decomp-step">
+              <h4>3NF (Third Normal Form) <span class="decomp-chevron">▸</span></h4>
+              <div class="desc">
+                Removes the transitive dependencies TD1 sale_id → seller_id → seller data, TD2 sale_id → buyer_account_id → username, TD3 product_id → category_id → category_name and TD4 → line_total (derived):
+                <ul class="rels">
+                  <li><strong>Sales</strong>(sale_id, sale_date, status, sync_status, client_id, seller_id, buyer_account_id)</li>
+                  <li><strong>Sellers</strong>(seller_id, first_name, last_name, barangay_zone, slp_association)</li>
+                  <li><strong>Accounts</strong>(account_id, username)</li>
+                  <li><strong>Products</strong>(product_id, product_name, unit_of_measure, unit_price, seller_id, category_id)</li>
+                  <li><strong>Categories</strong>(category_id, category_name)</li>
+                  <li><strong>Sale_Details</strong>(sale_id, product_id, quantity_sold, unit_price_at_sale) <em>line_total stays as a GENERATED STORED column</em></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="decomp-arrow"><span><i class="fa-solid fa-arrow-down"></i></span></div>
+          </div>
+
+          <div class="decomp-step">
+            <h4>BCNF (Boyce-Codd Normal Form) <span class="decomp-chevron">▸</span></h4>
+            <div class="desc">
+              Test: for every non-trivial X → Y, X must be a superkey. Every determinant in the six 3NF relations is a candidate key of its own table (F6 in Products, F11 in Sales, F4 in Accounts, F8 in Categories), so no further split is needed. The same test was run on all 12 tables (next slides).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: the BCNF rule, shown on the flat relation (Teacher -> Subject pattern) -->
+      <section class="slide" data-foot="© 2026 Bryan Jay Lumabas and Claire Pillo">
+        <div class="sh">3 · Normalization</div>
+        <div class="div">BCNF: Violation and Fix</div>
+        <div class="bcnf-grid">
+          <div class="card">
+            <h4 class="ch"><i class="fa-solid fa-scale-balanced"></i> Rules for BCNF</h4>
+            <ul class="b tight">
+              <li>The relation is already in 3NF.</li>
+              <li>For every non-trivial X → Y (Y not a subset of X), X is a superkey.</li>
+            </ul>
+            <h4 class="ch bad"><i class="fa-solid fa-triangle-exclamation"></i> Why R1 violates it</h4>
+            <ul class="b tight">
+              <li>Candidate key of R1: {sale_id, product_id}.</li>
+              <li>F6: {product_name, seller_id} → product_id holds.</li>
+              <li>{product_name, seller_id} is not a superkey: knowing “Copra, seller 1” does not tell you the sale.</li>
+              <li>Renaming Copra means editing every sale row that has it, so rows can disagree.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <table class="mini">
+              <caption>R1 sample rows (uswag_db.sql, Section 7)</caption>
+              <thead><tr><th>sale_id</th><th>seller_id</th><th>product_name</th><th>product_id</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>1</td><td>Copra</td><td>1</td></tr>
+                <tr><td>1</td><td>1</td><td>Walis Ting-ting</td><td>2</td></tr>
+                <tr><td>2</td><td>2</td><td>Cassava</td><td>3</td></tr>
+              </tbody>
+            </table>
+            <h4 class="ch good"><i class="fa-solid fa-circle-check"></i> Fix (decomposition)</h4>
+            <ul class="b tight">
+              <li><b>Products</b>(product_id, product_name, seller_id, …): {product_name, seller_id} is a candidate key here (uq_product_seller).</li>
+              <li><b>Sale_Details</b>(sale_id, product_id, …): keeps only the product_id reference.</li>
+              <li>F11 {seller_id, client_id} → sale_id moves to <b>Sales</b> in the same way.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: BCNF check on every table of the script -->
+      <section class="slide" data-foot="© 2026 Bryan Jay Lumabas and Claire Pillo">
+        <div class="sh">3 · Normalization</div>
+        <div class="div">BCNF Check: All 12 Tables</div>
+        <div class="card tblcard">
+          <table class="bcnf">
+            <thead><tr><th>Table</th><th>Candidate keys (determinants)</th><th>Checked and why it holds</th><th>BCNF</th></tr></thead>
+            <tbody>
+              <tr><td>Accounts</td><td>account_id; username; email; contact_number; api_token_hash</td><td>Each key → all columns; role and lock fields depend on nothing else.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Sellers</td><td>seller_id; account_id; contact_number</td><td>barangay_zone ↛ slp_association: one zone can have sellers of different associations.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Categories</td><td>category_id; category_name</td><td>category_id ↔ category_name, both keys.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Products</td><td>product_id; {product_name, seller_id}</td><td>unit_price and reorder_level are not set by category.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Sales</td><td>sale_id; {seller_id, client_id}</td><td>Each key → all columns.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Sale_Details</td><td>sale_detail_id</td><td>line_total is GENERATED from quantity × price, so it cannot disagree.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Inventory_Transactions</td><td>transaction_id; sale_detail_id (when set)</td><td>sale_detail_id → product_id holds, but trg_sd_ai writes one row per line and trg_it_bu locks it, so it is unique when set.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Expenses</td><td>expense_id</td><td>expense_id → all columns.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Capital_Management</td><td>capital_id; seller_id</td><td>uq_capital_seller makes seller_id a key.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Capital_Ledger</td><td>ledger_id</td><td>balance_after is frozen at write time (append-only).</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Receipts</td><td>receipt_id; sale_id; receipt_number</td><td>receipt_data is one atomic JSON snapshot.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td>Contact_Messages</td><td>message_id</td><td>public_token is not UNIQUE; contact_number ↛ sender_name.</td><td class="ok"><i class="fa-solid fa-check"></i></td></tr>
+            </tbody>
+          </table>
+          <p class="note"><i class="fa-solid fa-circle-info"></i> Derived totals (current_stock, current_balance) depend on rows in other tables, not on other columns of their own row. They are kept by triggers and checked by Queries 13 and 14.</p>
+        </div>
+      </section>
+
+      <!-- Slide 5: proofs -->
+      <section class="slide" data-foot="© 2026 Bryan Jay Lumabas and Claire Pillo">
+        <div class="sh">3 · Normalization</div>
+        <div class="div">Proofs &amp; Guarantees</div>
+        <div class="card">
+          <ul class="b tight">
+            <li><b>Lossless-join (Heath's theorem):</b> each binary split shares attributes that are a key of one side.
+              <div class="proofs">
+                <div>▪ S1: SALE_HEADER ∩ R_B = {sale_id, seller_id} → SALE_HEADER</div>
+                <div>▪ S2: PRODUCT_INFO ∩ SALE_LINE = {product_id} → PRODUCT_INFO</div>
+                <div>▪ S3: Sellers ∩ Sales = {seller_id} → Sellers</div>
+                <div>▪ S4: Accounts ∩ Sales = {buyer_account_id} → Accounts</div>
+                <div>▪ S5: Categories ∩ Products = {category_id} → Categories</div>
+                <div>▪ S6: line_total is dropped and recomputed exactly (F10)</div>
+              </div>
+            </li>
+            <li><b>Dependency-preserving:</b> F1 to F11 each lie inside one final table, so (F₁ ∪ … ∪ F₆)⁺ = F⁺ and no join is needed to enforce them.</li>
+            <li><b>Price snapshot:</b> unit_price_at_sale depends on the sale line, not on product_id alone, so a later price change never rewrites history.</li>
+            <li><b>Cross-table rule, not an FD:</b> a sale line must use a product of the selling seller. Trigger trg_sd_bi enforces it.</li>
+          </ul>
+        </div>
+      </section>
+    <div class="nxt">
+      <a class="btn alt" href="phase2-modeling.html">&#8249; Modeling</a>
+      <a class="btn alt" href="phase4-implementation.html">Implementation &#8250;</a>
+    </div>
+  </main>
+
+  <footer>© 2026 Bryan Jay Lumabas and Claire Pillo</footer>
+
+  <div class="modal" id="modal">
+    <div class="mbar">
+      <span class="t" id="mt"></span>
+      <button id="mdl" type="button"><i class="fa-solid fa-download"></i> Download</button>
+      <button id="mpr" type="button"><i class="fa-solid fa-print"></i> Print</button>
+      <button id="mx" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="mbody" id="mb"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
